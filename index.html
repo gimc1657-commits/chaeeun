@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRAMA PICK | 드라마 픽</title>
+<style>
+:root{--bg:#0b0d14;--panel:#141824;--muted:#9ba3b8;--text:#f5f6fb;--accent:#ff426d;--line:#262c3b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans KR",sans-serif}
+header{padding:22px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b0d14ed;backdrop-filter:blur(12px);z-index:5}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--accent)}
+.topnote{color:var(--muted);font-size:13px}
+.hero{padding:70px max(5vw,20px) 45px;background:radial-gradient(ellipse at 80% 20%,#59203d66,transparent 42%),linear-gradient(120deg,#171b2b,#0b0d14)}
+.eyebrow{color:#ff8ba5;font-size:12px;font-weight:bold;letter-spacing:3px}
+.hero h1{font-size:clamp(36px,6vw,68px);line-height:1.08;margin:15px 0}
+.hero p{color:#b9bfd0;max-width:600px;line-height:1.7}
+.searchbar{display:flex;gap:10px;max-width:680px;margin-top:28px}
+.searchbar input{flex:1;min-width:0;background:#fff;color:#171923;border:0;border-radius:10px;padding:16px 18px;font-size:15px;outline:none}
+.searchbar button,.reset{border:0;border-radius:10px;padding:0 22px;background:var(--accent);color:white;font-weight:bold;cursor:pointer}
+main{padding:32px max(5vw,20px) 70px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:20px}
+.section-head h2{margin:0;font-size:23px}
+.section-head small{color:var(--muted)}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:15px;margin-bottom:25px}
+.filter-title{font-size:12px;color:var(--muted);margin-bottom:11px;font-weight:bold}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:#202637;color:#cbd0dd;border:1px solid #30384b;border-radius:20px;padding:8px 12px;font-size:12px;cursor:pointer}
+.chip.active{background:#ff426d20;color:#ff7895;border-color:var(--accent)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin:18px 0;color:var(--muted);font-size:13px}
+.reset{padding:9px 13px;background:#293044}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden;transition:.2s;cursor:pointer}
+.card:hover{transform:translateY(-5px);border-color:#626b83}
+.poster{aspect-ratio:2/2.85;background:linear-gradient(145deg,#343b53,#171b2a);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.poster img,.modal-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.poster-placeholder{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;background:linear-gradient(145deg,#343b53,#171b2a)}
+.poster-placeholder strong{font-size:19px;line-height:1.4}
+.poster-placeholder small{font-size:10px;color:#b7bfd1;margin-top:10px}
+.press-crop{position:absolute;inset:0;background-repeat:no-repeat;background-size:400% 100%}
+.image-credit{position:absolute;bottom:0;left:0;right:0;padding:5px 7px;background:#080a10b8;color:#e3e6ee;font-size:9px;z-index:1}
+.image-credit a{color:#fff;text-decoration:underline}
+.modal-poster{position:relative;overflow:hidden}
+.modal-poster .press-crop{position:absolute;inset:0}
+.modal-poster .poster-placeholder{min-height:280px}
+.modal-poster .image-credit{font-size:10px}
+.tag{position:absolute;top:10px;left:10px;background:#0b0d14dd;padding:6px 9px;border-radius:6px;font-size:10px;font-weight:bold}
+.info{padding:13px}
+.name{font-size:15px;font-weight:bold;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:11px;color:var(--muted);line-height:1.7}
+.genres{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.genres span{font-size:10px;color:#c5cada;background:#252c3c;padding:4px 7px;border-radius:5px}
+.empty{grid-column:1/-1;text-align:center;padding:65px 15px;color:var(--muted);background:var(--panel);border-radius:14px}
+footer{border-top:1px solid var(--line);padding:25px max(5vw,20px);color:var(--muted);font-size:12px;line-height:1.8}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal-box{max-width:650px;width:100%;background:#171c2a;border:1px solid #343b50;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:minmax(130px,.8fr) 1.2fr}
+.modal-poster{min-height:280px;background:#252c3c}
+.modal-poster img{width:100%;height:100%;object-fit:cover}
+.modal-copy{padding:25px}
+.modal-copy h3{font-size:24px;margin:8px 0}
+.modal-copy p{color:#c0c6d5;line-height:1.7;font-size:14px}
+.close{float:right;background:none;border:0;color:white;font-size:24px;cursor:pointer}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){
+.filters{grid-template-columns:1fr}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.topnote{display:none}
+.hero{padding-top:48px}
+.modal-box{grid-template-columns:1fr;max-height:90vh;overflow:auto}
+.modal-poster{height:220px}
+.modal-poster img{object-position:center 35%}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">DRAMA<span>PICK</span></div>
+ <div class="topnote">NETFLIX · TVING · SERIES DISCOVERY</div>
+</header>
+
+<section class="hero">
+ <div class="eyebrow">YOUR NEXT BINGE STARTS HERE</div>
+ <h1>오늘은 어떤<br><span style="color:#ff6485">드라마</span> 볼까?</h1>
+ <p>취향에 맞는 드라마를 장르와 국가, OTT 플랫폼으로 찾아보세요.<br>
+ 2020년부터 2026년까지 공개된 작품 중 실제 공개 포스터 이미지와 출처가 확인되는 작품을 모았습니다.</p>
+ <div class="searchbar">
+  <input id="search" placeholder="작품명 또는 키워드를 검색해 보세요" aria-label="드라마 검색">
+  <button onclick="render()">검색</button>
+ </div>
+</section>
+
+<main>
+ <div class="section-head">
+  <h2>취향대로 작품 찾기</h2>
+  <small>필터를 여러 개 선택할 수 있어요</small>
+ </div>
+ <div class="filters">
+  <div><div class="filter-title">OTT 플랫폼</div><div class="chips" id="platforms"></div></div>
+  <div><div class="filter-title">제작 국가</div><div class="chips" id="countries"></div></div>
+  <div><div class="filter-title">장르</div><div class="chips" id="genres"></div></div>
+ </div>
+ <div class="toolbar">
+  <span id="count">작품을 불러오는 중...</span>
+  <button class="reset" onclick="resetFilters()">초기화 ↺</button>
+ </div>
+ <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+ <b>DRAMA PICK</b> · 개인 프로젝트용 드라마 탐색 사이트 샘플<br>
+ 수록 작품은 2020~2026년 공개작 중 실제 포스터 이미지와 출처 링크가 확인된 작품으로 한정했습니다.
+ 작품 이미지의 저작권은 각 제작사·배급사·OTT 및 원 권리자에게 있습니다.
+ <br>포스터 이미지가 연결되지 않은 작품은 목록에서 제외했습니다.
+ <div style="margin-top:8px">
+  이미지 출처 확인:
+  <a style="color:#ff8ba5" href="https://cjnews.cj.net/?p=56616" target="_blank" rel="noopener">2024 K드라마 포스터 보도자료</a> ·
+  <a style="color:#ff8ba5" href="https://cjnews.cj.net/티빙-오리지널-시리즈-피라미드-게임-외신-호평/" target="_blank" rel="noopener">피라미드 게임 보도자료</a>
+ </div>
+</footer>
+
+<div class="modal" id="modal" onclick="if(event.target.id==='modal')closeModal()">
+ <div class="modal-box">
+  <div class="modal-poster" id="modalPoster"></div>
+  <div class="modal-copy">
+   <button class="close" onclick="closeModal()">×</button>
+   <div class="meta" id="modalMeta"></div>
+   <h3 id="modalTitle"></h3>
+   <div class="genres" id="modalGenres"></div>
+   <p id="modalDesc"></p>
+   <p style="font-size:11px;color:#929bb0">
+    포스터 이미지의 권리는 각 제작사·방송사·OTT 및 원 권리자에게 있습니다.
+    카드 하단 출처 링크에서 원문을 확인하세요.
+   </p>
+  </div>
+ </div>
+</div>
+
+<script>
+const shows=[
+{t:"이태원 클라쓰",e:"Itaewon Class",y:2020,p:"Netflix",c:"한국",g:["드라마","청춘","로맨스"],d:"이태원의 작은 포차에서 시작해 부조리한 세상에 맞서 꿈과 신념을 지켜 나가는 청춘들의 이야기."},
+{t:"슬기로운 의사생활 시즌 2",e:"Hospital Playlist 2",y:2021,p:"Netflix",c:"한국",g:["드라마","의학","우정"],d:"병원에서 일하는 다섯 친구의 특별하면서도 평범한 일상과 우정을 그린 이야기."},
+{t:"빈센조",e:"Vincenzo",y:2021,p:"Netflix",c:"한국",g:["범죄","코미디","액션"],d:"이탈리아 마피아 변호사 빈센조가 한국으로 돌아와 악을 악으로 처단하는 이야기."},
+{t:"이상한 변호사 우영우",e:"Extraordinary Attorney Woo",y:2022,p:"Netflix",c:"한국",g:["드라마","법정","힐링"],d:"천재적인 두뇌와 자폐 스펙트럼을 가진 신입 변호사 우영우가 다양한 사건을 해결하며 성장하는 이야기."},
+{t:"재벌집 막내아들",e:"Reborn Rich",y:2022,p:"TVING",c:"한국",g:["판타지","복수","드라마"],d:"재벌가의 충직한 비서가 배신당한 뒤 그 집안의 막내아들로 다시 태어나 복수를 꿈꾸는 이야기."},
+{t:"더 글로리",e:"The Glory",y:2023,p:"Netflix",c:"한국",g:["스릴러","복수","드라마"],d:"학교 폭력의 피해자가 오랜 시간 치밀하게 준비한 복수를 시작하는 이야기."},
+{t:"마스크걸",e:"Mask Girl",y:2023,p:"Netflix",c:"한국",g:["스릴러","범죄","드라마"],d:"외모 콤플렉스를 가진 직장인이 밤마다 인터넷 방송을 하며 벌어지는 사건을 그린 작품."},
+{t:"정신병동에도 아침이 와요",e:"Daily Dose of Sunshine",y:2023,p:"Netflix",c:"한국",g:["힐링","드라마"],d:"정신건강의학과 병동에서 일하는 간호사의 따뜻하고 현실적인 성장 이야기."},
+{t:"이두나!",e:"Doona!",y:2023,p:"Netflix",c:"한국",g:["로맨스","청춘"],d:"셰어하우스에서 만난 대학생과 은퇴한 아이돌의 설레는 로맨스."},
+{t:"경성크리처",e:"Gyeongseong Creature",y:2023,p:"Netflix",c:"한국",g:["공포","스릴러","액션"],d:"1945년 경성을 배경으로 인간의 탐욕이 낳은 괴물과 맞서는 이야기."},
+{t:"살인자ㅇ난감",e:"A Killer Paradox",y:2024,p:"Netflix",c:"한국",g:["스릴러","범죄"],d:"우연히 살인을 저지른 평범한 청년과 그를 쫓는 형사의 추격전."},
+{t:"눈물의 여왕",e:"Queen of Tears",y:2024,p:"Netflix",c:"한국",g:["로맨스","코미디","드라마"],d:"위기를 맞은 부부가 다시 사랑을 찾아가는 이야기."},
+{t:"기생수: 더 그레이",e:"Parasyte: The Grey",y:2024,p:"Netflix",c:"한국",g:["공포","SF","액션"],d:"정체불명의 기생 생명체가 인간 사회를 위협하는 가운데 벌어지는 생존극."},
+{t:"선재 업고 튀어",e:"Lovely Runner",y:2024,p:"TVING",c:"한국",g:["로맨스","판타지","청춘"],d:"최애를 구하기 위해 과거로 돌아간 팬의 타임슬립 로맨스."},
+{t:"피라미드 게임",e:"Pyramid Game",y:2024,p:"TVING",c:"한국",g:["스릴러","학원","드라마"],d:"매달 비밀 투표로 서열을 정하는 교실에서 벌어지는 심리 게임."},
+{t:"LTNS",e:"LTNS",y:2024,p:"TVING",c:"한국",g:["코미디","로맨스","드라마"],d:"권태기에 빠진 부부가 돈을 벌기 위해 불륜 커플을 추적한다."},
+{t:"이재, 곧 죽습니다",e:"Death's Game",y:2023,p:"TVING",c:"한국",g:["판타지","스릴러","드라마"],d:"죽음 이후 여러 사람의 삶을 경험하게 된 남자의 이야기."},
+{t:"운수 오진 날",e:"A Bloody Lucky Day",y:2023,p:"TVING",c:"한국",g:["스릴러","범죄"],d:"택시 기사가 수상한 승객을 태우면서 벌어지는 긴장감 넘치는 여정."},
+{t:"스터디그룹",e:"Study Group",y:2025,p:"TVING",c:"한국",g:["액션","코미디","학원"],d:"공부를 잘하고 싶지만 싸움 실력만 뛰어난 학생의 학교 생존기."},
+{t:"친애하는 X",e:"Dear X",y:2025,p:"TVING",c:"한국",g:["스릴러","멜로","드라마"],d:"성공을 향해 달려가는 인물의 욕망과 관계를 그린 멜로 스릴러."},
+{t:"오징어 게임 시즌 2",e:"Squid Game 2",y:2024,p:"Netflix",c:"한국",g:["스릴러","공포","액션"],d:"새로운 참가자들과 함께 다시 시작되는 생존 게임."},
+{t:"오징어 게임 시즌 3",e:"Squid Game 3",y:2025,p:"Netflix",c:"한국",g:["스릴러","공포","액션"],d:"게임의 끝을 향해 나아가는 생존자들의 마지막 이야기."},
+{t:"웬즈데이 시즌 2",e:"Wednesday 2",y:2025,p:"Netflix",c:"미국",g:["판타지","공포","코미디"],d:"네버모어 아카데미로 돌아온 웬즈데이의 새로운 미스터리."},
+{t:"브리저튼 시즌 3",e:"Bridgerton 3",y:2024,p:"Netflix",c:"미국",g:["로맨스","시대극","드라마"],d:"사교계의 소문과 사랑을 둘러싼 화려한 시대극."},
+{t:"원피스",e:"ONE PIECE",y:2023,p:"Netflix",c:"일본/미국",g:["액션","판타지","모험"],d:"전설의 보물을 찾아 바다로 나선 루피와 동료들의 모험."},
+{t:"삼체",e:"3 Body Problem",y:2024,p:"Netflix",c:"미국",g:["SF","스릴러","미스터리"],d:"과학자들이 인류의 운명을 뒤흔드는 거대한 우주적 위협과 마주한다."},
+{t:"베이비 레인디어",e:"Baby Reindeer",y:2024,p:"Netflix",c:"영국",g:["스릴러","드라마"],d:"한 코미디언의 친절이 집착으로 변하며 벌어지는 실화 기반 이야기."},
+{t:"아무도 없는 숲속에서",e:"The Frog",y:2024,p:"Netflix",c:"한국",g:["스릴러","미스터리"],d:"고요한 펜션에 찾아온 낯선 손님으로 일상이 무너지는 미스터리."},
+{t:"사랑의 이해",e:"The Interest of Love",y:2023,p:"Netflix",c:"한국",g:["로맨스","드라마"],d:"은행에서 일하는 네 남녀의 엇갈리는 사랑과 현실."},
+{t:"몸값",e:"Bargain",y:2023,p:"TVING",c:"한국",g:["스릴러","재난"],d:"폐쇄된 건물에서 벌어지는 거래와 생존을 그린 스릴러."}
+];
+
+// 공식 공개 포스터 및 보도자료 이미지
+const pressImages={
+ "이태원 클라쓰":{url:"https://0.soompi.io/wp-content/uploads/2020/01/01193850/Itaewon-Class.jpg",source:"JTBC 공개 포스터 · Soompi",page:"https://www.soompi.com/article/1374831wpp/park-seo-joon-kim-da-mi-kwon-nara-and-more-feature-in-contrasting-itaewon-class-posters"},
+ "슬기로운 의사생활 시즌 2":{url:"https://0.soompi.io/wp-content/uploads/2021/05/06101353/Hospital-Playlist-2.jpeg",source:"tvN 공개 포스터 · Soompi",page:"https://www.soompi.com/article/1467767wpp/hospital-playlist-drops-nostalgic-season-2-poster"},
+ "빈센조":{url:"https://img.cjnews.cj.net/wp-content/uploads/2021/02/%EB%B9%88%EC%84%BC%EC%A1%B0_%ED%8B%B0%EC%A0%80%ED%8F%AC%EC%8A%A4%ED%84%B0-1024x1467.jpg",source:"tvN 공식 공개 포스터 · CJ 뉴스룸",page:"https://cjnews.cj.net/photoarchive/k%EC%BB%AC%EC%B2%98/tvn-%EB%B9%88%EC%84%BC%EC%A1%B0-%ED%8F%AC%EC%8A%A4%ED%84%B0/"},
+ "이상한 변호사 우영우":{url:"https://0.soompi.io/wp-content/uploads/2022/06/14232427/Extraordinary-Attorney-Woo.jpeg",source:"ENA 공개 포스터 · Soompi",page:"https://www.soompi.com/article/1531003wpp/park-eun-bin-kang-tae-oh-kang-ki-young-and-more-are-co-workers-at-a-law-firm-in-posters-for-upcoming-drama"},
+ "재벌집 막내아들":{url:"https://0.soompi.io/wp-content/uploads/2022/11/07030723/reborn-rich-song-joong-ki.jpg",source:"JTBC 공개 포스터 · Soompi",page:"https://www.soompi.com/article/1552920wpp/watch-song-joong-ki-shin-hyun-been-and-lee-sang-min-show-their-true-colors-in-new-posters-and-teasers-for-reborn-rich"},
+ "피라미드 게임":{
+  url:"https://img.cjnews.cj.net/wp-content/uploads/2024/03/enm_press_240307_01-1-719x1024.jpg",
+  source:"CJ 뉴스룸 보도자료",
+  page:"https://cjnews.cj.net/티빙-오리지널-시리즈-피라미드-게임-외신-호평/"
+ },
+ "눈물의 여왕":{
+  url:"https://0.soompi.io/wp-content/uploads/2024/02/28032152/queen-of-tears-1.jpeg",
+  source:"tvN 공개 포스터 · Soompi",
+  page:"https://www.soompi.com/article/1645432wpp/kim-soo-hyun-and-kim-ji-won-drift-apart-after-marriage-in-queen-of-tears-posters"
+ },
+ "선재 업고 튀어":{
+  type:"crop",
+  url:"https://img.cjnews.cj.net/wp-content/uploads/2024/12/enm_media_241212_01.jpg",
+  pos:"33.33% 50%",
+  source:"CJ 뉴스룸 2024.12.12",
+  page:"https://cjnews.cj.net/"
+ },
+ "경성크리처":{
+  url:"https://images.ctfassets.net/4cd45et68cgf/1U5zYE2JoYJj1gr7QBkHk3/45ebb8745810510b73720539ca213fe9/en_us_gsc_main_ensemble_vertical_27x40_rgb_pre_1.jpg?w=1200",
+  source:"Netflix 보도자료",
+  page:"https://about.netflix.com/en/news/shadows-behind-the-cherry-blossoms-gyeongseong-creature-main-poster-and"
+ },
+ "이두나!":{
+  url:"https://images.ctfassets.net/4cd45et68cgf/1ARSwWeGylcvjZUGjnFudi/d6dc86ab83b7fbfa38209fe2bd1d0e67/en-US_doona_main_main_vertical_27x40_rgb_pre_1.jpg",
+  source:"Netflix 보도자료",
+  page:"https://about.netflix.com/news/two-worlds-one-heartbeat-doona-trailer"
+ },
+ "마스크걸":{
+  url:"https://img9.yna.co.kr/etc/inner/KR/2023/08/15/AKR20230815034100005_03_i_P4.jpg",
+  source:"연합뉴스 · 공식 공개 포스터",
+  page:"https://www.yna.co.kr/view/AKR20230815034100005"
+ },
+ "살인자ㅇ난감":{
+  url:"https://www.asianmovieweb.com/de/pictures/movie/a_killer_paradox/fullsize_poster.jpg",
+  source:"공식 공개 포스터",
+  page:"https://www.netflix.com/title/81607354"
+ },
+ "LTNS":{
+  url:"https://thumbnews.nateimg.co.kr/view610/news.nateimg.co.kr/orgImg/kz/2024/02/05/news-p.v1.20240204.0f7275d7a81143b7a4c93cd41e615b50_P1.jpg",
+  source:"TVING 공개 포스터",
+  page:"https://m.news.nate.com/view/20240205n05102"
+ },
+ "스터디그룹":{
+  url:"https://koreanindo.net/wp-content/uploads/2025/01/study-group-poster-scaled.jpeg",
+  source:"TVING 공개 포스터",
+  page:"https://koreanindo.net/2025/01/13/rilis-poster-dan-teaser-drama-study-group-soroti-kelompok-belajar-yang-dipimpin-hwang-minhyun/"
+ },
+ "오징어 게임 시즌 2":{
+  url:"https://images.ctfassets.net/4cd45et68cgf/6xlqqImDdAfzWKIlaScQxm/7def051f35d6668bd6e6227e354ecc01/EN-US_SG-S2_Primary_Main_RoundandRound-Safe_Vertical_27x40_RGB_PRE.jpg",
+  source:"Netflix 보도자료",
+  page:"https://about.netflix.com/news/squid-game-season-2-trailer"
+ },
+ "웬즈데이 시즌 2":{
+  url:"https://cdn.kanobu.ru/editor/images/44/e4b4b9cc-7499-4999-9276-45c6c293f4e0.jpg",
+  source:"공식 공개 포스터",
+  page:"https://kanobu.ru/news/netflix-napomnil-o-priblizhenii-vtoroj-chasti-2-go-sezona-shou-uensdej-svezhim-posterom-504831/"
+ },
+ "원피스":{
+  url:"https://elcomercio.pe/resizer/v2/SZNHMKY4SZALVPMYU5IU4OBI5U.jpg?auth=ea6fd82431852c599b3d0b90c96b468b81711d2d69ea7399bf288187d4051e0d&quality=75&smart=true&width=1200",
+  source:"공식 공개 포스터",
+  page:"https://elcomercio.pe/mag/fama/que-ver/one-piece-cuantos-episodios-tendra-la-temporada-2-serie-de-netflix-nnda-nnlt-noticia/"
+ },
+ "삼체":{
+  url:"https://cdn.mos.cms.futurecdn.net/8cLqRegWdSvPoeiBcfQHt8-1200-80.jpg",
+  source:"Netflix 공개 포스터",
+  page:"https://www.space.com/3-body-problem-netflix-review"
+ },
+ "베이비 레인디어":{
+  url:"https://cdn.hk01.com/di/media/images/dw/20240502/862777323898802176295638.jpeg/6PCYJ9435bVW3UxIhv-Fgb2zBkJ1B9VmGFePpBhXj6Q?v=w1920",
+  source:"Netflix 공개 포스터",
+  page:"https://www.hk01.com/電影/1015856/馴鹿寶貝"
+ },
+ "사랑의 이해":{
+  url:"https://www.animeclick.it/immagini/live_action/The_interest_of_love/cover/The_interest_of_love-cover.jpg",
+  source:"JTBC 공개 포스터",
+  page:"https://www.animeclick.it/live/50711/the-interest-of-love"
+ }
+};
+
+// 2020~2026년 공개작 가운데 실제 포스터 이미지와 출처 링크가 연결된 작품만 사용
+// 이미지가 연결되지 않은 작품은 목록에서 제외하고, 최신 공개작부터 정렬
+const selectedShows = shows
+ .filter(s => s.y >= 2020 && s.y <= 2026 && Object.prototype.hasOwnProperty.call(pressImages, s.t))
+ .sort((a, b) => b.y - a.y || a.t.localeCompare(b.t, "ko"));
+shows.splice(0, shows.length, ...selectedShows);
+
+const options={
+ platforms:["Netflix","TVING"],
+ countries:["한국","미국","영국","일본/미국"],
+ genres:["힐링","공포","스릴러","로맨스","액션","판타지","코미디","범죄","SF","미스터리","드라마","청춘","학원","모험","시대극","복수","멜로","재난","의학","우정","법정"]
+};
+const selected={
+ platforms:new Set(),
+ countries:new Set(),
+ genres:new Set()
+};
+
+function makeChips(id,key){
+ document.getElementById(id).innerHTML=options[key].map(v=>
+  `<button class="chip" data-key="${key}" data-val="${v}" onclick="toggleFilter('${key}','${v}',this)">${v}</button>`
+ ).join("");
+}
+
+function toggleFilter(key,val,el){
+ selected[key].has(val)?selected[key].delete(val):selected[key].add(val);
+ el.classList.toggle("active");
+ render();
+}
+
+function posterMarkup(s,modal=false){
+ const data=pressImages[s.t];
+
+ if(!data){
+  return `<div class="poster-placeholder">
+   <strong>${s.t}</strong>
+   <small>공식 포스터 출처 확인 중</small>
+  </div>`;
+ }
+
+ const credit=data.page
+  ? `<a href="${data.page}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${data.source} ↗</a>`
+  : data.source;
+
+ if(data.type==="crop"){
+  return `<div class="press-crop" style="background-image:url('${data.url}');background-position:${data.pos}"></div>
+  <div class="image-credit">${credit}</div>`;
+ }
+
+ return `<img class="press-poster" src="${data.url}" alt="${s.t} 공식 공개 포스터" loading="lazy"
+ onerror="this.style.display='none';this.parentElement.querySelector('.poster-placeholder').style.display='flex'">
+ <div class="image-credit">${credit}</div>
+ <div class="poster-placeholder" style="display:none">
+  <strong>${s.t}</strong><small>이미지를 불러오지 못했습니다</small>
+ </div>`;
+}
+
+function render(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+
+ const filtered=shows.filter(s=>
+  (!q||[s.t,s.e,s.d,...s.g].join(" ").toLowerCase().includes(q))&&
+  (!selected.platforms.size||selected.platforms.has(s.p))&&
+  (!selected.countries.size||selected.countries.has(s.c))&&
+  (!selected.genres.size||s.g.some(x=>selected.genres.has(x)))
+ );
+
+ document.getElementById("count").textContent=`총 ${filtered.length}개 작품`;
+
+ document.getElementById("grid").innerHTML=filtered.length
+  ?filtered.map(s=>{
+   let i=shows.indexOf(s);
+   return `<article class="card" onclick="openModal(${i})">
+    <div class="poster">${posterMarkup(s)}
+     <span class="tag">${s.p}</span>
+    </div>
+    <div class="info">
+     <div class="name">${s.t}</div>
+     <div class="meta">${s.y} · ${s.c}</div>
+     <div class="genres">${s.g.slice(0,3).map(x=>`<span>${x}</span>`).join("")}</div>
+    </div>
+   </article>`;
+  }).join("")
+  :`<div class="empty">검색 결과가 없어요 🥲<br>다른 장르나 검색어를 선택해 보세요.</div>`;
+}
+
+function resetFilters(){
+ Object.keys(selected).forEach(k=>selected[k].clear());
+ document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
+ document.getElementById("search").value="";
+ render();
+}
+
+function openModal(i){
+ let s=shows[i];
+ document.getElementById("modalTitle").textContent=s.t;
+ document.getElementById("modalMeta").textContent=`${s.e} · ${s.y} · ${s.c} · ${s.p}`;
+ document.getElementById("modalGenres").innerHTML=s.g.map(x=>`<span>${x}</span>`).join("");
+ document.getElementById("modalDesc").textContent=s.d;
+ document.getElementById("modalPoster").innerHTML=posterMarkup(s,true);
+ document.getElementById("modal").classList.add("show");
+}
+
+function closeModal(){
+ document.getElementById("modal").classList.remove("show");
+}
+
+makeChips("platforms","platforms");
+makeChips("countries","countries");
+makeChips("genres","genres");
+render();
+document.getElementById("search").addEventListener("input",render);
+</script>
+</body>
+</html>
